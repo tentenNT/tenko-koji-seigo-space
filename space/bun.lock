@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "hatch-ts-space-__SPACE_SLUG__",
+      "name": "hatch-ts-space-tian-ren-nozhong-yan",
       "dependencies": {
         "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz",
         "@tanstack/react-query": "5.100.10",
