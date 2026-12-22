@@ -37,7 +37,11 @@ function fetchImage(episode: number): Promise<string | null> {
   if (cached) return cached;
   const promise = api
     .getimage({ episode })
-    .then((res) => res.imageUrl)
+    .then((res) => {
+      // 画像URLが取れなかった結果はキャッシュに残さず、次回表示で再取得する。
+      if (!res.imageUrl) imageCache.delete(episode);
+      return res.imageUrl;
+    })
     .catch(() => {
       // 失敗はキャッシュに残さず、次回表示で再試行できるようにする。
       imageCache.delete(episode);
