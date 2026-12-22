@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  /* 天空と墨と朱印: 淡い空色の地、墨、藍、朱、金 */
+  --bg: #edf3f7;
+  --surface: #fdfefe;
+  --surface-alt: #e3edf4;
+  --text: #1c2733;
+  --dim: #5b6b7a;
+  --border: #cfdde8;
+  --accent: #2f5d7c;
+  --on-accent: #ffffff;
+  --seal: #c0392b;
+  --on-seal: #fff7f2;
+  --gold: #a97e2f;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+  --font-serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho",
+    "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10161f;
+    --surface: #182130;
+    --surface-alt: #1f2b3f;
+    --text: #ece5d8;
+    --dim: #9fb0c0;
+    --border: #2c3c52;
+    --accent: #7fb2d9;
+    --on-accent: #0d1622;
+    --seal: #d95f4b;
+    --on-seal: #fff7f2;
+    --gold: #c9a45c;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* 独自のクリアボタンと重なるため、検索欄の標準×は消す。 */
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+.font-mincho {
+  font-family: var(--font-serif);
+}
+
+/* Phone tap targets: at least 36px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
