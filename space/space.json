@@ -1,0 +1,8 @@
+{
+  "description": "中国の故事成語を1日3回届ける「天人の忠言」の記録スペース。過去回を一覧・検索し、カードを開いて全文と画像を読める。",
+  "entry": "client/dist/index.html",
+  "name": "天人の忠言",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "tian-ren-nozhong-yan"
+}
