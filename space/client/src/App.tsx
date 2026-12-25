@@ -102,10 +102,40 @@ function useLazyImage(episode: number, hasImage: boolean, eager: boolean) {
   return { ref, url, failed };
 }
 
-// --- 本文の描画（段落・改行・Markdown式リンク） ---------------------------
+// --- 本文の描画（段落・改行・Markdown式リンク・ルビ） ---------------------
 
-/** [表示文](https://…) 形式のリンクだけを実リンクにし、残りは素の文字として描く。 */
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+/**
+ * 「藺相如（りんしょうじょ）」形式の読みがなをルビとして描く。
+ * 漢字列の直後にひらがなだけの括弧が続く場合に限るため、
+ * 通常の括弧書き（説明や注記）はそのまま残る。
+ */
+const RUBY_PATTERN = /([\u3400-\u9fff々]{1,10})（([ぁ-んー]{1,24})）/g;
+
+function renderRuby(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let index = 0;
+  for (const match of text.matchAll(RUBY_PATTERN)) {
+    const [whole, base, reading] = match;
+    const start = match.index;
+    if (start > lastIndex) nodes.push(text.slice(lastIndex, start));
+    nodes.push(
+      <ruby key={`${keyPrefix}-ruby${index}`} className="[ruby-position:over]">
+        {base}
+        <rt className="text-[0.55em] font-normal text-[var(--dim)]">{reading}</rt>
+      </ruby>,
+    );
+    index += 1;
+    lastIndex = start + whole.length;
+  }
+  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  return nodes;
+}
+
+/** [表示文](https://…) 形式のリンクだけを実リンクにし、残りはルビ付き文字として描く。 */
+function renderInline(text: string, keyPrefix: string, ruby: boolean): ReactNode[] {
+  const plain = (segment: string, segmentKey: string): ReactNode[] =>
+    ruby ? renderRuby(segment, segmentKey) : [segment];
   const nodes: ReactNode[] = [];
   let rest = text;
   let index = 0;
@@ -113,7 +143,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     const open = rest.indexOf("[");
     const close = open >= 0 ? rest.indexOf("](", open) : -1;
     if (open < 0 || close < 0) {
-      nodes.push(rest);
+      nodes.push(...plain(rest, `${keyPrefix}-tail${index}`));
       break;
     }
     // URL 内の括弧（維基文庫のURLなど）に対応するため、括弧の対応を数える。
@@ -128,11 +158,11 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     const label = rest.slice(open + 1, close);
     const url = rest.slice(close + 2, end);
     if (depth !== 0 || !/^https?:\/\//.test(url) || label.length === 0) {
-      nodes.push(rest.slice(0, open + 1));
+      nodes.push(...plain(rest.slice(0, open + 1), `${keyPrefix}-pre${index}`));
       rest = rest.slice(open + 1);
       continue;
     }
-    if (open > 0) nodes.push(rest.slice(0, open));
+    if (open > 0) nodes.push(...plain(rest.slice(0, open), `${keyPrefix}-seg${index}`));
     nodes.push(
       <a
         key={`${keyPrefix}-${index}`}
@@ -141,7 +171,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
         rel="noreferrer"
         className="text-[var(--accent)] underline decoration-[var(--gold)] underline-offset-4"
       >
-        {label}
+        {plain(label, `${keyPrefix}-label${index}`)}
       </a>,
     );
     index += 1;
@@ -150,7 +180,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   return nodes;
 }
 
-function RichText({ text, className }: { text: string; className?: string }) {
+function RichText({ text, className, ruby = true }: { text: string; className?: string; ruby?: boolean }) {
   const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim().length > 0);
   return (
     <div className={className}>
@@ -159,7 +189,7 @@ function RichText({ text, className }: { text: string; className?: string }) {
           {paragraph.split("\n").map((line, j) => (
             <span key={j}>
               {j > 0 && <br />}
-              {renderInline(line, `p${i}l${j}`)}
+              {renderInline(line, `p${i}l${j}`, ruby)}
             </span>
           ))}
         </p>
@@ -369,6 +399,7 @@ function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => void }) {
           <div className="mt-4 rounded-[10px] bg-[var(--surface-alt)] p-4">
             <p className="text-sm font-semibold text-[var(--accent)]">原文</p>
             <RichText
+              ruby={false}
               text={entry.originalText}
               className="font-mincho mt-1.5 text-base leading-[1.9] text-[var(--text)]"
             />
