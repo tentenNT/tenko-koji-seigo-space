@@ -21,6 +21,26 @@
 - `SPEC.md`：目的、画面構成、データモデル、アクション一覧、受け入れ条件
 - `space/`：現時点では初期ソースの置き方（`space/README.md`）と、過去回第1〜12回の初期データ（`space/seed-entries.json`）のみを含む。アクション定義・スキーマ・画面ソースは、マージ後にスペースを作成する段階で追加され、実体との差分は同期PRで `main` へ戻す
 - `.github/pull_request_template.md`：PR本文テンプレート
+- `scripts/make_image_spec.py`：画像判定用の採点基準ファイル `spec.txt` を定型文から生成するスクリプト
+- `tests/`：スクリプトのテスト
+
+## 画像判定用spec.txtの生成
+
+判定項目と緩和条件の文面はスクリプト側に固定し、中心場面・キャラクター名・目印の列挙・画風だけを差し込む。
+
+```text
+python3 scripts/make_image_spec.py \
+  --scene '<中心場面の文>' \
+  --character '<キャラクター名>' \
+  --traits '<目印の列挙>' \
+  --style '静謐な墨彩画' \
+  --output '<検証フォルダ>/spec.txt'
+```
+
+- `--style` は `静謐な墨彩画` か `迫力ある水墨画` のどちらか
+- 既存ファイルは上書きしない。上書きする場合は `--force` を付ける
+- 入力に改行を含めることはできない
+- テストは `python3 -m unittest discover -s tests` で実行する
 
 ## 確認方法
 
