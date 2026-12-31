@@ -93,7 +93,29 @@ class BuildSpecTest(unittest.TestCase):
         text = build_spec(SCENE, CHARACTER, TRAITS, STYLE_QUIET)
         self.assertIn("衣装・画風・ポーズ・背景・表情・等身の違いは不合格理由にしない", text)
         self.assertIn("武器や対立そのものは負傷や血がなければfailにしない", text)
-        self.assertIn("小さく曖昧な模様や場面内の疑似文字はfailにしない", text)
+        self.assertIn("小さく曖昧な模様や場面内の判読できない疑似文字は、この項目でもfailにしない", text)
+
+    def test_text_criteria_are_unified(self):
+        text = build_spec(SCENE, CHARACTER, TRAITS, STYLE_QUIET)
+        lines = {line.split(": ", 1)[0]: line for line in text.splitlines() if ": " in line}
+        no_text = lines["no_text_or_modern_objects"]
+        watermark = lines["no_obvious_watermark_or_logo"]
+        # 判読可能な文字・数字が目立つ場合は不合格。
+        self.assertIn("判読可能な文字・数字が目立つ場合はfail", no_text)
+        # 判読不能な疑似文字は単独ではfail理由にならない。
+        self.assertIn("判読できない装飾的な疑似文字や模様は、それだけを理由にfailにしない", no_text)
+        # 判読できない文字風装飾は一律排除せず、目立ち方と時代背景で判定する。
+        self.assertIn("判読できない文字風の装飾は一律に排除せず", no_text)
+        self.assertIn("目立ち方や時代背景との整合性", no_text)
+        # 判読可能で目立つ文字は、時代背景に整合していても不合格。
+        self.assertIn("時代背景に整合していてもfail", no_text)
+        # 目立つ現代的文字列と現代物は不合格のまま。
+        self.assertIn("目立つ現代的な文字列、現代の物・服装・技術はfail", no_text)
+        # 透かし・ロゴは別項目で不合格、判読できない疑似文字はそちらでも許容。
+        self.assertIn("明白な透かし・ロゴ・ブランドマーク・署名", watermark)
+        self.assertIn("この項目でもfailにしない", watermark)
+        # 旧来の一律禁止の文面は残っていない。
+        self.assertNotIn("文字・疑似文字・数字、現代の物・服装・技術がないこと", text)
 
 
 class WriteSpecTest(unittest.TestCase):
